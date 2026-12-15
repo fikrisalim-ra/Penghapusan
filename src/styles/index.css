@@ -1,0 +1,126 @@
+@import "tailwindcss";
+
+:root {
+  --ai-workspace: #1e1e1e;
+  --ai-panel: #2b2b2b;
+  --ai-panel-elevated: #323232;
+  --ai-panel-hover: #3a3a3a;
+  --ai-border: #383838;
+  --ai-border-strong: #4a4a4a;
+  --ai-accent: #2680eb;
+  --ai-accent-cyan: #38bdf8;
+  --ai-text: #e5e5e5;
+  --ai-text-muted: #9e9e9e;
+  --ai-text-dim: #6f6f6f;
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  background-color: var(--ai-workspace);
+  color: var(--ai-text);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+  font-size: 12px;
+  overflow: hidden;
+  user-select: none;
+}
+
+/* Custom minimal Adobe-style scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #232323;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #474747;
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #5c5c5c;
+}
+
+/* Checkerboard preview swatch */
+.bg-checkerboard {
+  background-color: #2c2c2c;
+  background-image:
+    linear-gradient(45deg, #3a3a3a 25%, transparent 25%),
+    linear-gradient(-45deg, #3a3a3a 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #3a3a3a 75%),
+    linear-gradient(-45deg, transparent 75%, #3a3a3a 75%);
+  background-size: 10px 10px;
+  background-position: 0 0, 0 5px, 5px -5px, -5px 0;
+}
+
+/* Compact range slider ala Adobe Illustrator */
+input[type="range"].ai-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 4px;
+  background: #3d3d3d;
+  border-radius: 999px;
+  outline: none;
+  cursor: pointer;
+}
+
+input[type="range"].ai-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #e5e5e5;
+  border: 2px solid #2680eb;
+  cursor: pointer;
+  transition: transform 0.1s ease, background-color 0.1s ease;
+}
+
+input[type="range"].ai-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.15);
+  background: #ffffff;
+}
+
+input[type="number"].ai-input,
+input[type="text"].ai-input {
+  background: #1f1f1f;
+  border: 1px solid #3c3c3c;
+  color: #e5e5e5;
+  border-radius: 4px;
+  padding: 3px 6px;
+  font-size: 11px;
+  outline: none;
+  font-variant-numeric: tabular-nums;
+  user-select: text;
+}
+
+input[type="number"].ai-input:focus,
+input[type="text"].ai-input:focus {
+  border-color: #2680eb;
+  box-shadow: 0 0 0 1px rgba(38, 128, 235, 0.35);
+}
+
+/* Remove number spinners for cleaner Illustrator-like numeric fields */
+input[type="number"].ai-input::-webkit-inner-spin-button,
+input[type="number"].ai-input::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+/* Custom Adobe Illustrator Direct Selection white arrow cursor */
+.cur-direct {
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22' viewBox='0 0 24 24'%3E%3Cpath d='M5 3L19 14.5L12.5 15.2L9.2 21L5 3Z' fill='%23ffffff' stroke='%23111827' stroke-width='1.7' stroke-linejoin='round'/%3E%3C/svg%3E") 5 3, default;
+}
