@@ -81,6 +81,7 @@ export function CanvasWorkspace({ onPickFile }) {
   const layersCount = useEditorStore((s) => s.layers.length);
   const selectedIds = useEditorStore((s) => s.selectedIds);
   const brushSettings = useEditorStore((s) => s.brushSettings);
+  const cropTarget = useEditorStore((s) => s.cropState.target);
 
   const isBrushTool = activeTool === TOOL_IDS.BRUSH || activeTool === TOOL_IDS.ERASER;
   const isMagicWand = activeTool === TOOL_IDS.MAGIC_WAND;
@@ -213,6 +214,20 @@ export function CanvasWorkspace({ onPickFile }) {
       useEditorStore.getState().setCropState({ active: false });
     }
   }, [activeTool]);
+
+  // Jika user memilih layer gambar lain di Layers Panel saat sedang dalam mode Image Crop, langsung pindah target crop
+  useEffect(() => {
+    if (activeTool !== TOOL_IDS.CROP) return;
+    const state = useEditorStore.getState();
+    if (
+      state.cropState.active &&
+      state.cropState.target === 'image' &&
+      selectedIds.length === 1 &&
+      selectedIds[0] !== state.cropState.layerId
+    ) {
+      initCropSession('image');
+    }
+  }, [selectedIds, activeTool]);
 
   // 3. Sinkronkan Live Mask Overlay (M) & Ghost Original (30%) saat tool / setting berubah
   useEffect(() => {
@@ -654,7 +669,9 @@ export function CanvasWorkspace({ onPickFile }) {
                 : activeTool === TOOL_IDS.DIRECT_SELECT
                   ? 'Drag Anchor/Handle • Alt+Drag: Patah Handle • Double-Click: Smooth/Corner'
                   : isCropTool
-                    ? 'Drag 8 handle / kotak crop • Enter: Apply Crop • Esc: Batal'
+                    ? cropTarget === 'image'
+                      ? 'Crop Image Layer: Drag 8 handle / geser area • Enter: Apply • Esc: Batal'
+                      : 'Crop Artboard: Drag 8 handle / geser area • Enter: Apply • Esc: Batal'
                     : isShapeTool
                       ? 'Drag di kanvas untuk menggambar Shape • Tahan Shift: Proporsi 1:1'
                       : isTextTool

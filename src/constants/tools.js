@@ -94,9 +94,9 @@ export const TOOLS = [
   },
   {
     id: TOOL_IDS.CROP,
-    label: 'Crop Artboard',
+    label: 'Crop Tool',
     shortcut: 'C',
-    description: 'Crop interaktif artboard dengan preset rasio (Enter terapkan, Esc batal)',
+    description: 'Crop layer gambar yang dipilih atau crop artboard (Enter terapkan, Esc batal)',
     section: 'prep',
     phase: 3,
   },

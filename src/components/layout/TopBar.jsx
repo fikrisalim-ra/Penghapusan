@@ -10,7 +10,9 @@ import {
   Minimize2,
   ChevronDown,
   Scissors,
+  ExternalLink,
 } from 'lucide-react';
+import pelabIcon from '../../assets/MornyeHairPin-PE-Lab.avif';
 import { useEditorStore } from '../../store/useEditorStore';
 import { TOOL_IDS } from '../../constants/tools';
 import { undo, redo } from '../../engine/historyManager';
@@ -38,7 +40,7 @@ export function TopBar({ onPickFile, onHoldOriginalStart, onHoldOriginalEnd }) {
     <header className="flex h-10 shrink-0 items-center justify-between border-b border-[#383838] bg-[#2b2b2b] px-3 select-none">
       {/* Left: Brand & File Actions */}
       <div className="flex items-center gap-2.5">
-        <div className="flex items-center gap-2 pr-1">
+        <div className="flex items-center gap-2 pr-0.5">
           <div className="flex h-6 w-6 items-center justify-center rounded border border-[#2680eb]/60 bg-[#1e1e1e] text-[#38bdf8]">
             <Scissors className="h-3.5 w-3.5" />
           </div>
@@ -46,11 +48,30 @@ export function TopBar({ onPickFile, onHoldOriginalStart, onHoldOriginalEnd }) {
             <span className="text-[13px] font-semibold tracking-tight text-[#f0f0f0]">
               Penghapusan
             </span>
-            <span className="hidden rounded bg-[#1e1e1e] px-1.5 py-0.5 text-[10px] font-medium text-[#8b949e] sm:inline">
+            <span className="hidden rounded bg-[#1e1e1e] px-1.5 py-0.5 text-[10px] font-medium text-[#8b949e] lg:inline">
               Asset Prep
             </span>
           </div>
         </div>
+
+        <div className="hidden h-4 w-px bg-[#3e3e3e] sm:block" />
+
+        {/* PE-Lab Ecosystem Badge */}
+        <a
+          href="https://fikrisalim-ra.github.io/PE-LAB/"
+          target="_blank"
+          rel="noopener noreferrer"
+          title="Bagian dari ekosistem PE-Lab (buka di tab baru)"
+          className="group inline-flex h-7 items-center gap-1.5 rounded-full border border-[#424242] bg-[#222222] pl-1.5 pr-2.5 text-[11px] font-semibold tracking-wide text-[#e5e5e5] no-underline transition hover:-translate-y-px hover:border-[#2680eb] hover:bg-[#2680eb]/15 hover:shadow-[0_2px_10px_rgba(38,128,235,0.22)] active:translate-y-0"
+        >
+          <img
+            src={pelabIcon}
+            alt="PE-Lab"
+            className="h-[18px] w-[18px] shrink-0 object-contain drop-shadow-[0_1px_2px_rgba(0,0,0,0.45)]"
+          />
+          <span className="hidden sm:inline">PE-Lab</span>
+          <ExternalLink className="h-2.5 w-2.5 shrink-0 text-[#8f8f8f] transition group-hover:translate-x-px group-hover:-translate-y-px group-hover:text-[#38bdf8]" />
+        </a>
 
         <div className="h-4 w-px bg-[#3e3e3e]" />
 

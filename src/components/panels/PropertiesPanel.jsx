@@ -41,6 +41,8 @@ import {
   RectangleHorizontal,
   Shapes,
   Ban,
+  Image as ImageIcon,
+  Frame,
 } from 'lucide-react';
 import { useEditorStore } from '../../store/useEditorStore';
 import { AUTO_TARGET_MASK_TOOLS, TOOL_IDS, TOOLS } from '../../constants/tools';
@@ -65,7 +67,9 @@ import {
   applyCrop,
   cancelCrop,
   CROP_RATIOS,
+  initCropSession,
   setCropRatioPreset,
+  switchCropTarget,
   updateCropBoxSize,
 } from '../../engine/cropEngine';
 import {
@@ -283,17 +287,49 @@ export function PropertiesPanel() {
           </div>
         )}
 
-        {/* === CONTEXTUAL PANEL: INTERACTIVE CROP (C) === */}
+        {/* === CONTEXTUAL PANEL: INTERACTIVE CROP (C) — IMAGE LAYER & ARTBOARD === */}
         {isCropTool && (
           <div className="space-y-2.5 rounded border border-[#3c3c3c] bg-[#232323] p-2.5">
             <div className="flex items-center justify-between">
               <span className="flex items-center gap-1.5 text-[10px] font-semibold tracking-wider text-[#9e9e9e] uppercase">
-                <Crop className="h-3 w-3 text-[#38bdf8]" />
-                Interactive Crop
+                <Crop
+                  className={`h-3 w-3 ${
+                    cropState.target === 'image' ? 'text-emerald-400' : 'text-[#38bdf8]'
+                  }`}
+                />
+                {cropState.target === 'image' ? 'Crop Image Layer' : 'Crop Artboard'}
               </span>
               <span className="font-mono text-[10px] text-[#38bdf8]">
                 {cropState.width}×{cropState.height}
               </span>
+            </div>
+
+            {/* Dual-Target Switcher: Image Layer vs Artboard */}
+            <div className="grid grid-cols-2 gap-1 rounded bg-[#1b1b1b] p-0.5">
+              <button
+                type="button"
+                onClick={() => switchCropTarget('image')}
+                className={`flex items-center justify-center gap-1.5 rounded py-1 text-[10px] font-medium transition cursor-pointer ${
+                  cropState.target === 'image'
+                    ? 'bg-emerald-600/30 text-emerald-200 shadow-sm'
+                    : 'text-[#8c8c8c] hover:text-[#d4d4d4]'
+                }`}
+              >
+                <ImageIcon className="h-3 w-3" />
+                <span>Selected Image</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => switchCropTarget('artboard')}
+                className={`flex items-center justify-center gap-1.5 rounded py-1 text-[10px] font-medium transition cursor-pointer ${
+                  cropState.target === 'artboard'
+                    ? 'bg-[#2680eb]/30 text-[#38bdf8] shadow-sm'
+                    : 'text-[#8c8c8c] hover:text-[#d4d4d4]'
+                }`}
+              >
+                <Frame className="h-3 w-3" />
+                <span>Artboard</span>
+              </button>
             </div>
 
             <div>
@@ -321,7 +357,7 @@ export function PropertiesPanel() {
                 label="W"
                 value={cropState.width}
                 min={16}
-                max={8192}
+                max={cropState.target === 'image' ? cropState.maxWidth : 8192}
                 unit="px"
                 onChange={(v) => updateCropBoxSize(v, cropState.height)}
               />
@@ -329,7 +365,7 @@ export function PropertiesPanel() {
                 label="H"
                 value={cropState.height}
                 min={16}
-                max={8192}
+                max={cropState.target === 'image' ? cropState.maxHeight : 8192}
                 unit="px"
                 onChange={(v) => updateCropBoxSize(cropState.width, v)}
               />
@@ -339,7 +375,11 @@ export function PropertiesPanel() {
               <button
                 type="button"
                 onClick={() => applyCrop()}
-                className="flex items-center justify-center gap-1 rounded bg-[#2680eb] py-1.5 text-[11px] font-medium text-white hover:bg-[#1e70d6] cursor-pointer"
+                className={`flex items-center justify-center gap-1 rounded py-1.5 text-[11px] font-medium text-white cursor-pointer ${
+                  cropState.target === 'image'
+                    ? 'bg-emerald-600 hover:bg-emerald-500'
+                    : 'bg-[#2680eb] hover:bg-[#1e70d6]'
+                }`}
               >
                 <Check className="h-3.5 w-3.5" />
                 <span>Apply (Enter)</span>
@@ -1196,19 +1236,35 @@ export function PropertiesPanel() {
 
             {/* Transform (ScrubInput + Aspect Ratio Link) */}
             <div className="space-y-2 border-t border-[#363636] pt-2.5">
-              <div className="flex items-center justify-between">
+              <div className="flex items-center justify-between gap-1">
                 <span className="text-[10px] font-semibold tracking-wider text-[#9e9e9e] uppercase">
                   Transform
                 </span>
-                <button
-                  type="button"
-                  onClick={() => fitArtboardToSelectedLayer()}
-                  title="Ubah ukuran artboard agar pas dengan dimensi layer ini"
-                  className="flex items-center gap-1 rounded px-1.5 py-0.5 text-[10px] text-[#38bdf8] hover:bg-[#2680eb]/15 cursor-pointer"
-                >
-                  <Maximize className="h-2.5 w-2.5" />
-                  <span>Fit Artboard</span>
-                </button>
+                <div className="flex items-center gap-1">
+                  {selectedProps.type === 'image' && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setActiveTool(TOOL_IDS.CROP);
+                        initCropSession('image');
+                      }}
+                      title="Crop layer gambar yang dipilih ini (C)"
+                      className="flex items-center gap-1 rounded px-1.5 py-0.5 text-[10px] text-emerald-300 hover:bg-emerald-500/15 cursor-pointer"
+                    >
+                      <Crop className="h-2.5 w-2.5" />
+                      <span>Crop</span>
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => fitArtboardToSelectedLayer()}
+                    title="Ubah ukuran artboard agar pas dengan dimensi layer ini"
+                    className="flex items-center gap-1 rounded px-1.5 py-0.5 text-[10px] text-[#38bdf8] hover:bg-[#2680eb]/15 cursor-pointer"
+                  >
+                    <Maximize className="h-2.5 w-2.5" />
+                    <span>Fit Artboard</span>
+                  </button>
+                </div>
               </div>
 
               <div className="grid grid-cols-2 gap-1.5">

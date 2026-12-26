@@ -77,9 +77,13 @@ export const useEditorStore = create((set) => ({
     cornerRadius: 24,
   },
 
-  // Fase 3: Interactive Crop state (koordinat artboard/scene px)
+  // Fase 3+: Interactive Crop state (Dual-Target: Image Layer lokal px ATAU Artboard scene px)
   cropState: {
     active: false,
+    target: 'artboard', // 'image' | 'artboard'
+    layerId: null,
+    maxWidth: 1080,
+    maxHeight: 1080,
     x: 0,
     y: 0,
     width: 1080,
